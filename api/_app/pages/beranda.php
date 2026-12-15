@@ -30,13 +30,13 @@ $frontendSkills = [
         'name'  => 'JavaScript',
         'color' => '#CA8A04',
         'bg'    => '#FEFCE8',
-        'svg'   => '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 3h18v18H3V3zm9.9 13.7c0 1.4-.8 2.1-2 2.1-.9 0-1.5-.4-1.9-1.1l1.1-.7c.2.4.4.6.8.6s.6-.2.6-.7v-4h1.4v3.8zm5.3-.5c0 1.6-1 2.6-2.8 2.6-1.4 0-2.4-.7-2.8-1.6l1.2-.7c.3.6.8 1 1.6 1 .7 0 1.2-.3 1.2-.9 0-.6-.5-.9-1.4-1.3l-.5-.2c-1.3-.5-2.1-1.2-2.1-2.6 0-1.3 1-2.3 2.6-2.3 1.1 0 1.9.4 2.5 1.4l-1.2.8c-.3-.5-.6-.7-1.2-.7-.5 0-.9.3-.9.7 0 .5.3.8 1.2 1.1l.5.2c1.5.6 2.3 1.3 2.3 2.7z"/></svg>',
+        'svg'   => '<svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="4" fill="currentColor"/><text x="13" y="17.5" text-anchor="middle" fill="#ffffff" font-family="Arial,sans-serif" font-weight="800" font-size="10">JS</text></svg>',
     ],
     [
         'name'  => 'TypeScript',
         'color' => '#3178C6',
         'bg'    => '#EFF6FF',
-        'svg'   => '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 3h18v18H3V3zm8.2 9.4h-2v6.4H7.6v-6.4h-2V11h5.6v1.4zm6.4 4.1c0 1.5-1 2.4-2.7 2.4-1.3 0-2.2-.5-2.7-1.4l1.2-.7c.3.6.8.9 1.5.9s1.1-.3 1.1-.8-.4-.8-1.3-1.1l-.5-.2c-1.2-.5-1.9-1.1-1.9-2.4 0-1.2 1-2.1 2.4-2.1 1.1 0 1.9.4 2.4 1.2l-1.1.7c-.3-.4-.6-.6-1.2-.6-.5 0-.8.3-.8.6 0 .5.3.7 1.1 1l.5.2c1.4.5 2 1.2 2 2.3z"/></svg>',
+        'svg'   => '<svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="4" fill="currentColor"/><text x="12.5" y="17.5" text-anchor="middle" fill="#ffffff" font-family="Arial,sans-serif" font-weight="800" font-size="10">TS</text></svg>',
     ],
     [
         'name'  => 'Tailwind CSS',
