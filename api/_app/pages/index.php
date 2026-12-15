@@ -8,6 +8,8 @@ declare(strict_types=1);
 require_once __DIR__ . '/../includes/lang.php';
 require_once __DIR__ . '/../includes/auth.php';
 
+$cfg = require __DIR__ . '/../config/app.php';
+
 function e(string $value): string
 {
     return htmlspecialchars($value, ENT_QUOTES, 'UTF-8');
@@ -21,75 +23,75 @@ $portfolioIndex = [
         'url'     => 'a-holo.my.id/beranda',
         'href'    => '/beranda.php',
         'snippet' => $lang === 'en'
-            ? 'Engineering portfolio overview, technical stack, engineering philosophy, and ecosystem.'
-            : 'Ringkasan portofolio teknik Holo, kompetensi teknis, pendekatan kerja, dan ekosistem sistem.',
+            ? 'Welcome greeting, profile portrait, and full frontend & backend technology skills.'
+            : 'Sapaan utama, foto profil, serta daftar lengkap keahlian frontend dan backend yang dikuasai.',
         'tags'    => ['beranda', 'home', 'holo', 'profil', 'skill', 'keahlian', 'pengenalan', 'teknik'],
     ],
     [
-        'title'   => $lang === 'en' ? 'About Holo — Profile, Achievements & Education' : 'Tentang Holo — Profil, Prestasi & Pendidikan',
+        'title'   => $lang === 'en' ? 'About Holo — Background, Achievements & Education' : 'Tentang Holo — Profil, Prestasi & Pendidikan',
         'url'     => 'a-holo.my.id/tentang',
         'href'    => '/tentang.php',
         'snippet' => $lang === 'en'
-            ? 'Background, achievements, and academic engineering history stored in Supabase.'
-            : 'Latar belakang, daftar prestasi, dan riwayat pendidikan yang tersimpan di Supabase.',
+            ? 'Personal journey, verified achievements, and engineering education background.'
+            : 'Perjalanan berkarya, rekam jejak prestasi, dan latar belakang pendidikan Holo.',
         'tags'    => ['tentang', 'about', 'prestasi', 'pendidikan', 'profil', 'achievements', 'education'],
     ],
     [
-        'title'   => $lang === 'en' ? 'Projects — Engineering & Software Works' : 'Proyek — Karya Teknik & Perangkat Lunak',
+        'title'   => $lang === 'en' ? 'Projects — Case Studies & Builds' : 'Proyek — Studi Kasus & Hasil Karya',
         'url'     => 'a-holo.my.id/proyek',
         'href'    => '/proyek.php',
         'snippet' => $lang === 'en'
-            ? 'Published engineering and software projects connected to Supabase.'
-            : 'Dokumentasi proyek dan karya terpilih yang terhubung ke basis data Supabase.',
+            ? 'Curated digital products and engineering solutions designed by Holo.'
+            : 'Kumpulan karya pilihan dan solusi digital yang dirancang untuk berbagai kebutuhan.',
         'tags'    => ['proyek', 'project', 'projects', 'karya'],
     ],
     [
-        'title'   => $lang === 'en' ? 'Gallery — GitHub Repositories & Roadmap' : 'Galeri — Repositori GitHub & Rencana Karya',
+        'title'   => $lang === 'en' ? 'Gallery — Repositories & Releases' : 'Galeri — Repositori & Karya',
         'url'     => 'a-holo.my.id/galeri',
         'href'    => '/galeri.php',
         'snippet' => $lang === 'en'
-            ? 'Explore public GitHub repositories, upcoming projects, and completed builds.'
-            : 'Jelajahi repositori GitHub, proyek akan datang, dan karya yang sudah selesai.',
+            ? 'Browse open repositories, upcoming initiatives, and completed builds.'
+            : 'Jelajahi repositori terbuka, proyek akan datang, dan karya yang sudah selesai.',
         'tags'    => ['galeri', 'gallery', 'repositori', 'repository', 'github', 'akan datang', 'selesai'],
     ],
     [
-        'title'   => $lang === 'en' ? 'Dashboard — Live GitHub Activity Analytics' : 'Dasbor — Analitik Aktivitas GitHub Langsung',
+        'title'   => $lang === 'en' ? 'Dashboard — Activity Calendar & Consistency' : 'Dasbor — Kalender Aktivitas & Produktivitas',
         'url'     => 'a-holo.my.id/dasbor',
         'href'    => '/dasbor.php',
         'snippet' => $lang === 'en'
-            ? 'Automated daily, monthly, and yearly coding telemetry from GitHub Holo7799.'
-            : 'Pelacakan otomatis frekuensi aktivitas harian, bulanan, dan tahunan dari GitHub Holo7799.',
-        'tags'    => ['dasbor', 'dashboard', 'statistik', 'harian', 'bulanan', 'tahunan', 'github', 'aktivitas'],
+            ? 'Daily, calendar, monthly, and yearly view of coding consistency.'
+            : 'Tampilan konsistensi berkarya dalam kalender aktivitas, data harian, bulanan, dan tahunan.',
+        'tags'    => ['dasbor', 'dashboard', 'kalender', 'harian', 'bulanan', 'tahunan', 'aktivitas'],
     ],
     [
-        'title'   => $lang === 'en' ? 'Public Chat — Discussion & Performance Rating' : 'Chat Publik — Diskusi & Nilai Kinerja',
+        'title'   => $lang === 'en' ? 'Public Chat — Community & Reviews' : 'Chat Publik — Diskusi & Apresiasi',
         'url'     => 'a-holo.my.id/chat',
         'href'    => '/chat.php',
         'snippet' => $lang === 'en'
-            ? 'Discuss, ask questions, and leave verified performance reviews via Google Sign-In.'
-            : 'Ruang diskusi terbuka, tanya jawab, dan penilaian kinerja pengunjung via Login Google.',
+            ? 'Ask questions, discuss projects, and share performance feedback.'
+            : 'Ruang terbuka untuk bertanya, berdiskusi, dan memberi penilaian kinerja.',
         'tags'    => ['chat', 'chat publik', 'public chat', 'diskusi', 'komentar', 'nilai', 'rating'],
     ],
     [
-        'title'   => $lang === 'en' ? 'Contact — Social Channels & WhatsApp' : 'Kontak — Media Sosial & WhatsApp',
+        'title'   => $lang === 'en' ? 'Contact — WhatsApp, Email & Social Channels' : 'Kontak — WhatsApp, Email & Media Sosial',
         'url'     => 'a-holo.my.id/kontak',
         'href'    => '/kontak.php',
         'snippet' => $lang === 'en'
-            ? 'Official TikTok, Instagram, GitHub links and direct WhatsApp messaging with document attachments.'
-            : 'Kanal resmi TikTok, Instagram, GitHub, serta formulir pesan WhatsApp dengan lampiran dokumen.',
-        'tags'    => ['kontak', 'contact', 'whatsapp', 'wa', 'tiktok', 'instagram', 'ig', 'github'],
+            ? 'Connect via TikTok, Instagram, GitHub, or send project inquiries to WhatsApp or Email.'
+            : 'Terhubung melalui TikTok, Instagram, GitHub, atau pesan jasa langsung via WhatsApp dan Email.',
+        'tags'    => ['kontak', 'contact', 'whatsapp', 'email', 'tiktok', 'instagram', 'ig', 'github'],
     ],
 ];
 
 if (is_admin_user()) {
     $portfolioIndex[] = [
-        'title'   => $lang === 'en' ? 'Admin Control Panel — Supabase Manager' : 'Panel Admin — Pengelola Supabase',
+        'title'   => $lang === 'en' ? 'Admin Studio — Portfolio Manager' : 'Ruang Admin — Pengelola Konten',
         'url'     => 'a-holo.my.id/admin',
         'href'    => '/admin.php',
         'snippet' => $lang === 'en'
-            ? 'Manage About, Achievements, Education, Projects, and Gallery directly in Supabase.'
-            : 'Kelola data Tentang, Prestasi, Pendidikan, Proyek, dan Galeri langsung di Supabase.',
-        'tags'    => ['admin', 'kelola', 'supabase', 'pengaturan'],
+            ? 'Manage About, Achievements, Education, Projects, and Gallery content.'
+            : 'Kelola konten Tentang, Prestasi, Pendidikan, Proyek, dan Galeri portofolio.',
+        'tags'    => ['admin', 'kelola', 'pengaturan'],
     ];
 }
 
@@ -121,10 +123,12 @@ if ($isSearching) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Portofolio resmi Holo — Web Developer &amp; Engineering Builder.">
     <title>Holo</title>
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f172a'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23ffffff' font-family='Arial,sans-serif' font-weight='700' font-size='36'%3EH%3C/text%3E%3C/svg%3E">
+    <link rel="icon" type="image/png" href="<?= e($cfg['site_icon']) ?>">
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
+        a, button, input { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
         html, body {
             height: 100%;
             background-color: #ffffff;

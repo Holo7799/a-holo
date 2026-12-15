@@ -98,6 +98,15 @@ if (isset($_GET['callback']) && isset($_GET['code'])) {
             }
 
             set_google_session_cookie($userData);
+
+            // Jika akun Admin resmi login dari tombol umum, langsung arahkan ke halaman Admin
+            $isAdminLogin = mb_strtolower($userData['email'], 'UTF-8') === mb_strtolower((string) $config['admin_email'], 'UTF-8');
+            $stayOnVisitorForm = in_array($targetAfterLogin, ['/chat.php', '/kontak.php'], true);
+            if ($isAdminLogin && !$stayOnVisitorForm) {
+                header('Location: /admin.php');
+                exit;
+            }
+
             header('Location: ' . $targetAfterLogin);
             exit;
         }

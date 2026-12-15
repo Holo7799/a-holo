@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 /**
  * Halaman 8: Kontak - Holo
- * Ikon warna-warni TikTok, Instagram, GitHub + Form Chat Langsung ke WhatsApp (Wajib Login Google)
+ * Ikon warna-warni TikTok, Instagram, GitHub + Pemesanan Jasa via WhatsApp atau Email (Wajib Login Google)
  */
 
 require_once __DIR__ . '/../includes/lang.php';
@@ -27,6 +27,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $senderName  = trim((string) ($_POST['sender_name'] ?? ''));
     $senderEmail = trim((string) ($_POST['sender_email'] ?? ''));
     $explanation = trim((string) ($_POST['explanation'] ?? ''));
+    $channel     = ($_POST['send_channel'] ?? 'whatsapp') === 'email' ? 'email' : 'whatsapp';
 
     if ($senderName === '' || !filter_var($senderEmail, FILTER_VALIDATE_EMAIL) || $explanation === '') {
         $error = $lang === 'en'
@@ -57,8 +58,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         $attachmentPath = $up['path'];
                     } else {
                         $error = $lang === 'en'
-                            ? 'Failed to upload file to Supabase Storage.'
-                            : 'Gagal mengunggah lampiran ke Supabase Storage.';
+                            ? 'Unable to upload attachment right now.'
+                            : 'Gagal menyimpan lampiran saat ini. Silakan coba lagi.';
                     }
                 }
             }
@@ -69,26 +70,34 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'google_email'    => $user['email'],
                 'sender_name'     => $senderName,
                 'sender_email'    => $senderEmail,
-                'explanation'     => $explanation,
+                'explanation'     => "[{$channel}] " . $explanation,
                 'attachment_name' => $attachmentName,
                 'attachment_path' => $attachmentPath,
             ]);
 
             if (!$ins['ok']) {
                 $error = $lang === 'en'
-                    ? 'Unable to save contact message: ' . ($ins['error'] ?? 'Supabase error')
-                    : 'Gagal menyimpan pesan ke Supabase: ' . ($ins['error'] ?? 'Error');
+                    ? 'Unable to save your inquiry right now.'
+                    : 'Belum dapat memproses pesan saat ini. Silakan coba lagi.';
             } else {
-                $waText = "Halo Holo,\nNama: {$senderName}\nEmail: {$senderEmail}\nPenjelasan: {$explanation}"
-                    . ($attachmentName !== '' ? "\nLampiran: {$attachmentName}" : '');
+                $briefBody = "Halo Holo,\nNama: {$senderName}\nEmail: {$senderEmail}\nKebutuhan: {$explanation}"
+                    . ($attachmentName !== '' ? "\nLampiran Dokumen: {$attachmentName}" : '');
+
                 $waNumber = preg_replace('/[^0-9]/', '', (string) $config['whatsapp_number']);
-                $waLink = $waNumber !== '' ? ('https://wa.me/' . $waNumber . '?text=' . rawurlencode($waText)) : '';
+                $waLink = 'https://wa.me/' . $waNumber . '?text=' . rawurlencode($briefBody);
+
+                $mailTo = (string) $config['contact_email'];
+                $mailSubject = ($lang === 'en' ? 'Project Inquiry from ' : 'Pesan Jasa dari ') . $senderName;
+                $mailLink = 'mailto:' . rawurlencode($mailTo) . '?subject=' . rawurlencode($mailSubject) . '&body=' . rawurlencode($briefBody);
 
                 $submittedData = [
+                    'channel'    => $channel,
                     'name'       => $senderName,
                     'email'      => $senderEmail,
                     'attachment' => $attachmentName,
                     'wa_link'    => $waLink,
+                    'mail_link'  => $mailLink,
+                    'mail_to'    => $mailTo,
                 ];
             }
         }
@@ -135,7 +144,7 @@ render_page_start('kontak');
     }
     .badge-github { background-color: #181717; }
 
-    .wa-form { max-width: 620px; }
+    .wa-form { max-width: 640px; }
     .form-field { margin-bottom: 18px; }
     .form-field label { display: block; font-size: 13.5px; font-weight: 600; color: var(--ink); margin-bottom: 7px; }
     .req { color: #dc2626; }
@@ -153,7 +162,41 @@ render_page_start('kontak');
     }
     .form-field input:focus,
     .form-field textarea:focus { border-color: var(--ink); }
-    .form-field textarea { min-height: 115px; resize: vertical; }
+    .form-field input[type="file"] {
+        width: 100%;
+        max-width: 100%;
+        font-size: 13.5px;
+    }
+    .form-field textarea { min-height: 120px; resize: vertical; }
+
+    .send-options {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 8px;
+    }
+    @media (max-width: 520px) {
+        .send-options { flex-direction: column; }
+        .send-options .btn-wa,
+        .send-options .btn-primary { width: 100%; justify-content: center; }
+        .social-strip { gap: 10px; }
+    }
+    .btn-wa {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 11px 22px;
+        border: none;
+        border-radius: 999px;
+        background-color: #16a34a;
+        color: #ffffff;
+        font-size: 13.5px;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+        transition: background-color 0.15s ease, transform 0.15s ease;
+    }
+    .btn-wa:hover { background-color: #15803d; transform: translateY(-1px); }
 
     .login-gate {
         padding: 24px 26px;
@@ -171,7 +214,7 @@ render_page_start('kontak');
 
 <main class="page-container">
     <div class="page-head">
-        <span class="page-kicker"><?= e(t('nav_kontak')) ?> &middot; Holo</span>
+        <span class="page-kicker"><?= e(t('contact_kicker')) ?></span>
         <h1 class="page-title"><?= e(t('contact_title')) ?></h1>
         <p class="page-subtitle"><?= e(t('contact_sub')) ?></p>
     </div>
@@ -183,7 +226,7 @@ render_page_start('kontak');
         </div>
         <div class="section-body">
             <div class="social-strip">
-                <a class="social-icon-item" href="<?= !empty($config['socials']['tiktok']) ? e($config['socials']['tiktok']) : '#tiktok' ?>"<?= !empty($config['socials']['tiktok']) ? ' target="_blank" rel="noopener noreferrer"' : '' ?>>
+                <a class="social-icon-item" href="<?= e($config['socials']['tiktok']) ?>" target="_blank" rel="noopener noreferrer">
                     <span class="social-badge badge-tiktok" aria-hidden="true">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
                             <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1v-3.5a6.37 6.37 0 0 0-.79-.05A6.34 6.34 0 0 0 3.15 15a6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.34-6.34V8.87a8.28 8.28 0 0 0 4.76 1.5V6.92a4.83 4.83 0 0 1-1-.23z"/>
@@ -192,7 +235,7 @@ render_page_start('kontak');
                     <span>TikTok</span>
                 </a>
 
-                <a class="social-icon-item" href="<?= !empty($config['socials']['instagram']) ? e($config['socials']['instagram']) : '#instagram' ?>"<?= !empty($config['socials']['instagram']) ? ' target="_blank" rel="noopener noreferrer"' : '' ?>>
+                <a class="social-icon-item" href="<?= e($config['socials']['instagram']) ?>" target="_blank" rel="noopener noreferrer">
                     <span class="social-badge badge-ig" aria-hidden="true">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
@@ -227,23 +270,19 @@ render_page_start('kontak');
 
             <?php if ($submittedData !== null): ?>
                 <div class="alert-success">
-                    <strong><?= e($lang === 'en' ? 'Message saved to Supabase!' : 'Data pesan tersimpan di Supabase!') ?></strong><br>
+                    <strong><?= e($lang === 'en' ? 'Your inquiry is ready!' : 'Pesan Anda sudah siap dan tercatat!') ?></strong><br>
                     <?= e($lang === 'en' ? 'Sender:' : 'Pengirim:') ?> <?= e($submittedData['name']) ?> (<?= e($submittedData['email']) ?>)
                     <?php if ($submittedData['attachment'] !== ''): ?>
                         <br><?= e($lang === 'en' ? 'Attachment:' : 'Lampiran:') ?> <?= e($submittedData['attachment']) ?>
                     <?php endif; ?>
-                    <br><br>
-                    <?php if ($submittedData['wa_link'] !== ''): ?>
-                        <a class="btn-primary" href="<?= e($submittedData['wa_link']) ?>" target="_blank" rel="noopener noreferrer">
-                            <?= e($lang === 'en' ? 'Open WhatsApp Chat' : 'Lanjut ke WhatsApp') ?>
+                    <div class="send-options" style="margin-top:16px;">
+                        <a class="btn-wa" href="<?= e($submittedData['wa_link']) ?>" target="_blank" rel="noopener noreferrer">
+                            <?= e(t('contact_send_wa')) ?> &rarr;
                         </a>
-                    <?php else: ?>
-                        <span style="font-size:13px;">
-                            <?= e($lang === 'en'
-                                ? 'WhatsApp number is currently kept empty (WHATSAPP_NUMBER env). Once added, this will open WhatsApp directly.'
-                                : 'Nomor WhatsApp saat ini sengaja dikosongkan. Setelah diisi di environment variable WHATSAPP_NUMBER, tombol akan langsung menuju WhatsApp.') ?>
-                        </span>
-                    <?php endif; ?>
+                        <a class="btn-primary" href="<?= e($submittedData['mail_link']) ?>">
+                            <?= e(t('contact_send_email')) ?> (<?= e($submittedData['mail_to']) ?>) &rarr;
+                        </a>
+                    </div>
                 </div>
             <?php endif; ?>
 
@@ -268,7 +307,7 @@ render_page_start('kontak');
 
                     <div class="form-field">
                         <label for="explanation"><?= e(t('contact_explain')) ?> <span class="req">*</span></label>
-                        <textarea id="explanation" name="explanation" required></textarea>
+                        <textarea id="explanation" name="explanation" placeholder="<?= e($lang === 'en' ? 'Tell me about your timeline, goals, or technical needs...' : 'Jelaskan kebutuhan proyek, estimasi waktu, atau hal yang ingin didiskusikan...') ?>" required></textarea>
                     </div>
 
                     <div class="form-field">
@@ -276,7 +315,22 @@ render_page_start('kontak');
                         <input id="attachment" type="file" name="attachment" accept=".doc,.docx,.ppt,.pptx,.xls,.xlsx">
                     </div>
 
-                    <button class="btn-primary" type="submit"><?= e(t('contact_submit')) ?></button>
+                    <div class="send-options">
+                        <button class="btn-wa" type="submit" name="send_channel" value="whatsapp">
+                            <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                <path d="M12.03 2a9.97 9.97 0 0 0-8.46 15.27L2 22l4.87-1.54A9.97 9.97 0 1 0 12.03 2zm5.79 14.12c-.24.69-1.42 1.31-1.97 1.39-.51.07-1.15.1-1.86-.12-.43-.14-.98-.32-1.69-.63-2.98-1.29-4.93-4.29-5.08-4.49-.15-.2-1.21-1.61-1.21-3.07 0-1.46.76-2.18 1.03-2.48.27-.3.59-.38.79-.38h.57c.18 0 .43-.07.67.51.25.6.85 2.07.92 2.22.07.15.12.33.02.53-.1.2-.15.33-.3.51-.15.18-.32.4-.45.54-.15.15-.31.32-.13.62.18.3.8 1.32 1.72 2.14 1.18 1.05 2.18 1.38 2.49 1.53.3.15.48.13.66-.07.18-.2.76-.89.96-1.19.2-.3.4-.25.67-.15.28.1 1.75.83 2.05.98.3.15.5.22.57.35.07.13.07.74-.17 1.43z"/>
+                            </svg>
+                            <span><?= e(t('contact_send_wa')) ?></span>
+                        </button>
+
+                        <button class="btn-primary" type="submit" name="send_channel" value="email">
+                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                                <polyline points="22,6 12,13 2,6"></polyline>
+                            </svg>
+                            <span><?= e(t('contact_send_email')) ?></span>
+                        </button>
+                    </div>
                 </form>
             <?php endif; ?>
         </div>

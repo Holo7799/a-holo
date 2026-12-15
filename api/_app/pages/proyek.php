@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 /**
- * Halaman 4: Proyek - Holo (terhubung ke Supabase PostgreSQL)
+ * Halaman 4: Proyek - Holo
  */
 
 require_once __DIR__ . '/../includes/lang.php';
@@ -37,7 +37,7 @@ render_page_start('proyek');
     .empty-projects p {
         font-size: 14.5px;
         color: var(--muted);
-        max-width: 500px;
+        max-width: 520px;
         margin: 0 auto;
         line-height: 1.68;
     }
@@ -73,7 +73,7 @@ render_page_start('proyek');
 
 <main class="page-container">
     <div class="page-head">
-        <span class="page-kicker">Supabase &middot; <?= e(t('nav_proyek')) ?></span>
+        <span class="page-kicker"><?= e(t('proj_kicker')) ?></span>
         <h1 class="page-title"><?= e(t('proj_title')) ?></h1>
         <p class="page-subtitle"><?= e(t('proj_sub')) ?></p>
         <?php if (is_admin_user()): ?>

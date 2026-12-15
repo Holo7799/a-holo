@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 /**
- * Halaman Kebijakan Privasi - Holo (untuk verifikasi publik Google OAuth)
+ * Halaman Kebijakan Privasi - Holo
  */
 
 require_once __DIR__ . '/../includes/lang.php';
@@ -14,25 +14,25 @@ render_page_start('');
 ?>
 <main class="page-container">
     <div class="page-head">
-        <span class="page-kicker">Holo &middot; <?= e($lang === 'en' ? 'Privacy Policy' : 'Kebijakan Privasi') ?></span>
+        <span class="page-kicker"><?= e($lang === 'en' ? 'Trust & Transparency' : 'Transparansi & Privasi') ?></span>
         <h1 class="page-title"><?= e($lang === 'en' ? 'Privacy Policy' : 'Kebijakan Privasi') ?></h1>
         <p class="page-subtitle">
             <?= e($lang === 'en'
-                ? 'How Holo handles Google Sign-In information, public messages, and contact inquiries.'
-                : 'Penjelasan mengenai pengelolaan data login Google, pesan Chat Publik, dan formulir Kontak di Holo.') ?>
+                ? 'How Holo respects and protects your Google Sign-In profile, public discussions, and project inquiries.'
+                : 'Komitmen Holo dalam menjaga keamanan informasi profil Google, pesan diskusi, dan detail kebutuhan proyek Anda.') ?>
         </p>
     </div>
 
     <section class="section-row">
         <div class="section-label">
             <span class="section-num">01</span>
-            <h2 class="section-title"><?= e($lang === 'en' ? 'Data Collected' : 'Data yang Dikumpulkan') ?></h2>
+            <h2 class="section-title"><?= e($lang === 'en' ? 'Information Collected' : 'Data yang Digunakan') ?></h2>
         </div>
         <div class="section-body">
             <p>
                 <?= e($lang === 'en'
-                    ? 'When you choose to sign in using Google OAuth on a-holo.my.id, this application only requests basic profile access (name, email address, and profile avatar).'
-                    : 'Saat Anda masuk menggunakan Google OAuth di a-holo.my.id, situs ini hanya meminta akses profil dasar berupa nama, alamat email, dan foto profil Google.') ?>
+                    ? 'When signing in via Google on a-holo.my.id, this portfolio requests only basic public profile details: your name, email address, and profile picture.'
+                    : 'Saat Anda masuk menggunakan akun Google di a-holo.my.id, aplikasi ini hanya membaca profil dasar berupa nama, alamat email, dan foto profil Anda.') ?>
             </p>
         </div>
     </section>
@@ -40,13 +40,13 @@ render_page_start('');
     <section class="section-row">
         <div class="section-label">
             <span class="section-num">02</span>
-            <h2 class="section-title"><?= e($lang === 'en' ? 'How Data is Used' : 'Penggunaan Data') ?></h2>
+            <h2 class="section-title"><?= e($lang === 'en' ? 'Purpose & Protection' : 'Tujuan Penggunaan') ?></h2>
         </div>
         <div class="section-body">
             <p>
                 <?= e($lang === 'en'
-                    ? 'Your Google name is displayed alongside messages you choose to post in Public Chat, and your email is used solely to verify inquiries sent via Contact or Admin authorization. Data is stored securely in Supabase and is never sold or shared with third-party advertisers.'
-                    : 'Nama Google Anda ditampilkan pada pesan yang Anda kirim di Chat Publik, sedangkan email digunakan untuk verifikasi pengirim formulir Kontak dan otorisasi pengelola Admin. Data disimpan di Supabase dan tidak pernah dijual atau dibagikan kepada pihak ketiga.') ?>
+                    ? 'Your display name appears alongside comments or performance reviews you post in Public Chat, and your email helps verify legitimate inquiries submitted through the Contact page. Your personal data is never sold or shared with third parties.'
+                    : 'Nama Anda ditampilkan pada pesan atau ulasan yang Anda kirimkan di Chat Publik, sedangkan email digunakan untuk memverifikasi pengirim pesan di halaman Kontak serta otorisasi pengelola. Data Anda dijaga kerahasiaannya dan tidak pernah dibagikan ke pihak lain.') ?>
             </p>
         </div>
     </section>

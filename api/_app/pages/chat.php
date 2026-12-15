@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 /**
- * Halaman 7: Chat Publik - Holo (terhubung ke Supabase PostgreSQL & Login Google)
+ * Halaman 7: Chat Publik - Holo
  */
 
 require_once __DIR__ . '/../includes/lang.php';
@@ -50,8 +50,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         if (!$res['ok']) {
             $error = $lang === 'en'
-                ? 'Unable to publish right now: ' . ($res['error'] ?? 'Supabase error')
-                : 'Gagal mengirim pesan ke Supabase: ' . ($res['error'] ?? 'Error');
+                ? 'Unable to publish your message right now. Please try again.'
+                : 'Belum dapat mengirim pesan saat ini. Silakan coba lagi sebentar.';
         } else {
             header('Location: /chat.php?sent=1');
             exit;
@@ -125,6 +125,11 @@ render_page_start('chat');
         border-bottom: 1px solid var(--line);
     }
     .chat-form-row { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 14px; }
+    @media (max-width: 520px) {
+        .chat-form-row select { width: 100%; }
+        .chat-form .btn-primary { width: 100%; }
+        .reply-list { margin-left: 12px; padding-left: 12px; }
+    }
     .chat-form select,
     .chat-form textarea {
         border: 1px solid var(--line);
@@ -186,7 +191,7 @@ render_page_start('chat');
 
 <main class="page-container">
     <div class="page-head">
-        <span class="page-kicker">Supabase &middot; <?= e(t('nav_chat')) ?></span>
+        <span class="page-kicker"><?= e(t('chat_kicker')) ?></span>
         <h1 class="page-title"><?= e(t('chat_title')) ?></h1>
         <p class="page-subtitle"><?= e(t('chat_sub')) ?></p>
     </div>
@@ -206,7 +211,7 @@ render_page_start('chat');
 
     <?php if (isset($_GET['sent'])): ?>
         <div class="alert-success">
-            <?= e($lang === 'en' ? 'Your message has been saved to Supabase.' : 'Pesan Anda berhasil tersimpan di Supabase.') ?>
+            <?= e($lang === 'en' ? 'Thank you! Your message is now live.' : 'Terima kasih! Pesan Anda berhasil dipublikasikan.') ?>
         </div>
     <?php endif; ?>
 
@@ -249,7 +254,7 @@ render_page_start('chat');
 
             <textarea
                 name="message"
-                placeholder="<?= e($lang === 'en' ? 'Write a discussion, question, or performance feedback for Holo...' : 'Tulis diskusi, pertanyaan, atau nilai kinerja untuk Holo...') ?>"
+                placeholder="<?= e($lang === 'en' ? 'Write a discussion, question, or performance feedback for Holo...' : 'Tulis diskusi, pertanyaan, atau apresiasi kinerja untuk Holo...') ?>"
                 required
             ></textarea>
 
@@ -260,7 +265,7 @@ render_page_start('chat');
     <ul class="chat-feed">
         <?php if (empty($mainMessages)): ?>
             <li style="color:var(--muted);font-size:14.5px;padding:24px 0;">
-                <?= e($lang === 'en' ? 'No public messages yet. Be the first to say hello!' : 'Belum ada pesan publik. Jadilah pengunjung pertama yang menyapa!') ?>
+                <?= e($lang === 'en' ? 'No messages yet. Be the first visitor to start a conversation!' : 'Belum ada pesan saat ini. Jadilah pengunjung pertama yang menyapa!') ?>
             </li>
         <?php else: ?>
             <?php foreach ($mainMessages as $msg): ?>

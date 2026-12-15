@@ -2,8 +2,7 @@
 declare(strict_types=1);
 
 /**
- * Mode Tambahan: Halaman Admin Eksklusif Holo (h44o666l555o666@gmail.com)
- * Mengelola Tentang, Prestasi, Pendidikan, Proyek, dan Galeri langsung ke Supabase.
+ * Mode Admin Eksklusif Holo (h44o666l555o666@gmail.com)
  */
 
 require_once __DIR__ . '/../includes/lang.php';
@@ -41,9 +40,9 @@ if ($isAdmin && $_SERVER['REQUEST_METHOD'] === 'POST') {
             'updated_at'  => date('c'),
         ]], 'id');
         if ($res['ok']) {
-            $flashSuccess = $lang === 'en' ? 'Profile saved to Supabase.' : 'Profil Tentang berhasil disimpan ke Supabase.';
+            $flashSuccess = $lang === 'en' ? 'Profile saved.' : 'Profil Tentang berhasil disimpan.';
         } else {
-            $flashError = $res['error'] ?: 'Gagal menyimpan ke Supabase.';
+            $flashError = $res['error'] ?: 'Gagal menyimpan perubahan.';
         }
         $tab = 'tentang';
     } elseif ($act === 'add_achievement') {
@@ -54,7 +53,7 @@ if ($isAdmin && $_SERVER['REQUEST_METHOD'] === 'POST') {
             'detail_id' => trim((string) ($_POST['detail_id'] ?? '')),
             'detail_en' => trim((string) ($_POST['detail_en'] ?? '')),
         ]);
-        $flashSuccess = $res['ok'] ? 'Prestasi ditambahkan.' : '';
+        $flashSuccess = $res['ok'] ? 'Prestasi berhasil ditambahkan.' : '';
         $flashError = $res['ok'] ? '' : ($res['error'] ?: 'Error');
         $tab = 'prestasi';
     } elseif ($act === 'delete_achievement') {
@@ -73,7 +72,7 @@ if ($isAdmin && $_SERVER['REQUEST_METHOD'] === 'POST') {
             'note_id'     => trim((string) ($_POST['note_id'] ?? '')),
             'note_en'     => trim((string) ($_POST['note_en'] ?? '')),
         ]);
-        $flashSuccess = $res['ok'] ? 'Pendidikan ditambahkan.' : '';
+        $flashSuccess = $res['ok'] ? 'Pendidikan berhasil ditambahkan.' : '';
         $flashError = $res['ok'] ? '' : ($res['error'] ?: 'Error');
         $tab = 'pendidikan';
     } elseif ($act === 'delete_education') {
@@ -94,7 +93,7 @@ if ($isAdmin && $_SERVER['REQUEST_METHOD'] === 'POST') {
             'project_url' => trim((string) ($_POST['project_url'] ?? '')),
             'repo_url'    => trim((string) ($_POST['repo_url'] ?? '')),
         ]);
-        $flashSuccess = $res['ok'] ? 'Proyek ditambahkan.' : '';
+        $flashSuccess = $res['ok'] ? 'Proyek berhasil ditambahkan.' : '';
         $flashError = $res['ok'] ? '' : ($res['error'] ?: 'Error');
         $tab = 'proyek';
     } elseif ($act === 'delete_project') {
@@ -115,7 +114,7 @@ if ($isAdmin && $_SERVER['REQUEST_METHOD'] === 'POST') {
             'tech_label'     => trim((string) ($_POST['tech_label'] ?? '')),
             'year_label'     => trim((string) ($_POST['year_label'] ?? '')),
         ]);
-        $flashSuccess = $res['ok'] ? 'Item galeri ditambahkan.' : '';
+        $flashSuccess = $res['ok'] ? 'Item galeri berhasil ditambahkan.' : '';
         $flashError = $res['ok'] ? '' : ($res['error'] ?: 'Error');
         $tab = 'galeri';
     } elseif ($act === 'sync_github_gallery') {
@@ -247,7 +246,7 @@ render_page_start('admin');
 
 <main class="page-container">
     <div class="page-head">
-        <span class="page-kicker">Admin Mode &middot; Supabase</span>
+        <span class="page-kicker">Admin Studio</span>
         <h1 class="page-title"><?= e(t('admin_title')) ?></h1>
         <p class="page-subtitle"><?= e(t('admin_sub')) ?></p>
     </div>
@@ -255,7 +254,7 @@ render_page_start('admin');
     <?php if ($user === null): ?>
         <div class="admin-gate">
             <h2><?= e($lang === 'en' ? 'Admin Authentication Required' : 'Autentikasi Admin Diperlukan') ?></h2>
-            <p><?= e($lang === 'en' ? 'Only the verified owner Google account can unlock the Admin workspace.' : 'Hanya akun Google resmi pengelola portofolio yang dapat membuka ruang Admin.') ?></p>
+            <p><?= e($lang === 'en' ? 'Sign in with the registered owner Google account to access Admin Studio.' : 'Masuk menggunakan akun Google resmi pengelola untuk mengakses halaman Admin.') ?></p>
             <a class="btn-primary" href="<?= e(google_login_url('/admin.php')) ?>"><?= e(t('login_google')) ?></a>
         </div>
     <?php elseif (!$isAdmin): ?>
@@ -383,7 +382,7 @@ render_page_start('admin');
                     <label>Summary (EN)</label>
                     <textarea name="summary_en"></textarea>
                     <label>Tech Stack (pisahkan koma)</label>
-                    <input type="text" name="tech_stack" placeholder="PHP, Supabase, Vercel">
+                    <input type="text" name="tech_stack" placeholder="PHP, PostgreSQL, REST API">
                     <label>Status</label>
                     <select name="status">
                         <option value="published">Published</option>
@@ -439,7 +438,7 @@ render_page_start('admin');
                     <label>URL Repositori GitHub</label>
                     <input type="url" name="repo_url" placeholder="https://github.com/Holo7799/...">
                     <label>Teknologi</label>
-                    <input type="text" name="tech_label" placeholder="PHP / Supabase">
+                    <input type="text" name="tech_label" placeholder="PHP / PostgreSQL">
                     <label>Tahun / Label Waktu</label>
                     <input type="text" name="year_label" placeholder="2026">
                     <button class="btn-primary" type="submit">Tambah ke Galeri</button>

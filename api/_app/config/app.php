@@ -24,12 +24,15 @@ return [
     'admin_email'     => 'h44o666l555o666@gmail.com',
     'github_username' => env_val('GITHUB_USERNAME', 'Holo7799'),
     'github_token'    => env_val('GITHUB_TOKEN', ''),
-    'profile_image'   => '/Dataset/Profil.jpg',
-    'whatsapp_number' => env_val('WHATSAPP_NUMBER', ''),
+    'site_icon'       => '/Dataset/Icon-Website-Holo.png',
+    'profile_image'   => '/Dataset/Profil-Saya_Holo.jpg',
+    'whatsapp_number' => env_val('WHATSAPP_NUMBER', '6287775201580'),
+    'whatsapp_url'    => 'https://wa.me/6287775201580',
+    'contact_email'   => env_val('CONTACT_EMAIL', 'senimansetia2@gmail.com'),
 
     'socials' => [
-        'tiktok'    => env_val('SOCIAL_TIKTOK', ''),
-        'instagram' => env_val('SOCIAL_INSTAGRAM', ''),
+        'tiktok'    => env_val('SOCIAL_TIKTOK', 'http://tiktok.com/@a_holo.holo'),
+        'instagram' => env_val('SOCIAL_INSTAGRAM', 'https://www.instagram.com/a_holo.holo?cnvx=cjE5Z3d0Y29nY3pv'),
         'github'    => env_val('SOCIAL_GITHUB', 'https://github.com/Holo7799'),
     ],
 

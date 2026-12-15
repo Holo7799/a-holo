@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 /**
- * Halaman 5: Galeri - Holo (Repositori GitHub, Akan Datang, Sudah Selesai)
+ * Halaman 5: Galeri - Holo
  */
 
 require_once __DIR__ . '/../includes/lang.php';
@@ -103,7 +103,7 @@ render_page_start('galeri');
 
 <main class="page-container">
     <div class="page-head">
-        <span class="page-kicker">Supabase &middot; <?= e(t('nav_galeri')) ?></span>
+        <span class="page-kicker"><?= e(t('gal_kicker')) ?></span>
         <h1 class="page-title"><?= e(t('gal_title')) ?></h1>
         <p class="page-subtitle"><?= e(t('gal_sub')) ?></p>
         <?php if (is_admin_user()): ?>

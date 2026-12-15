@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 /**
- * Halaman 3: Tentang - Holo (terhubung ke Supabase PostgreSQL)
+ * Halaman 3: Tentang - Holo
  */
 
 require_once __DIR__ . '/../includes/lang.php';
@@ -27,11 +27,11 @@ render_page_start('tentang');
         gap: 28px;
     }
     .about-photo {
-        width: 128px;
-        height: 128px;
+        width: 132px;
+        height: 132px;
         border-radius: 20px;
         object-fit: cover;
-        object-position: center 22%;
+        object-position: 48% 36%;
         border: 1px solid var(--line);
         box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
         flex-shrink: 0;
@@ -74,7 +74,7 @@ render_page_start('tentang');
 
 <main class="page-container">
     <div class="page-head">
-        <span class="page-kicker">Supabase &middot; <?= e(t('nav_tentang')) ?></span>
+        <span class="page-kicker"><?= e(t('about_kicker')) ?></span>
         <h1 class="page-title"><?= e(t('about_title')) ?></h1>
         <p class="page-subtitle"><?= e(t('about_sub')) ?></p>
         <?php if (is_admin_user()): ?>
