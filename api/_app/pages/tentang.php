@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 /**
- * Halaman 3: Tentang - Holo
+ * Halaman 3: Tentang - Holo (termasuk lampiran prestasi & link lokasi pendidikan)
  */
 
 require_once __DIR__ . '/../includes/lang.php';
@@ -13,10 +13,20 @@ require_once __DIR__ . '/../includes/layout.php';
 $config = require __DIR__ . '/../config/app.php';
 $lang = current_lang();
 
-$profiles = sb_select('about_profile', ['id' => 'eq.1', 'limit' => 1]);
-$profile = $profiles[0] ?? null;
-$achievements = sb_select('achievements', ['order' => 'year.desc,id.desc']);
-$educationList = sb_select('education', ['order' => 'id.desc']);
+$multi = sb_select_multi([
+    'profile'      => ['table' => 'about_profile', 'params' => ['id' => 'eq.1', 'limit' => 1]],
+    'achievements' => ['table' => 'achievements', 'params' => ['order' => 'year.desc,id.desc']],
+    'education'    => ['table' => 'education', 'params' => ['order' => 'id.desc']],
+]);
+$profile = $multi['profile'][0] ?? null;
+$achievements = $multi['achievements'] ?? [];
+$educationList = $multi['education'] ?? [];
+
+function is_image_filename(string $name): bool
+{
+    $ext = strtolower(pathinfo($name, PATHINFO_EXTENSION));
+    return in_array($ext, ['jpg', 'jpeg', 'png', 'webp', 'gif'], true);
+}
 
 render_page_start('tentang');
 ?>
@@ -56,6 +66,31 @@ render_page_start('tentang');
         font-size: 14.5px;
         color: var(--ink-soft);
     }
+    .ach-file-wrap {
+        margin-top: 12px;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+    }
+    .ach-preview-img {
+        max-width: 240px;
+        max-height: 160px;
+        border-radius: 10px;
+        border: 1px solid var(--line);
+        object-fit: cover;
+    }
+    .ach-file-link, .edu-loc-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        margin-top: 8px;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--accent);
+        text-decoration: none;
+    }
+    .ach-file-link:hover, .edu-loc-link:hover { text-decoration: underline; }
     .empty-inline {
         padding: 18px 20px;
         border: 1px dashed var(--line);
@@ -125,6 +160,8 @@ render_page_start('tentang');
                         <?php
                         $title = $lang === 'en' && !empty($ach['title_en']) ? $ach['title_en'] : $ach['title_id'];
                         $detail = $lang === 'en' && !empty($ach['detail_en']) ? $ach['detail_en'] : ($ach['detail_id'] ?? '');
+                        $fileUrl = (string) ($ach['file_url'] ?? '');
+                        $fileName = (string) ($ach['file_name'] ?? 'Lampiran');
                         ?>
                         <li class="timeline-item">
                             <div class="timeline-year"><?= e($ach['year']) ?></div>
@@ -132,6 +169,18 @@ render_page_start('tentang');
                                 <div class="timeline-title"><?= e($title) ?></div>
                                 <?php if ($detail !== ''): ?>
                                     <div class="timeline-detail"><?= nl2br(e($detail)) ?></div>
+                                <?php endif; ?>
+                                <?php if ($fileUrl !== ''): ?>
+                                    <div class="ach-file-wrap">
+                                        <?php if (is_image_filename($fileName)): ?>
+                                            <a href="<?= e($fileUrl) ?>" target="_blank" rel="noopener noreferrer">
+                                                <img class="ach-preview-img" src="<?= e($fileUrl) ?>" alt="<?= e($fileName) ?>">
+                                            </a>
+                                        <?php endif; ?>
+                                        <a class="ach-file-link" href="<?= e($fileUrl) ?>" target="_blank" rel="noopener noreferrer">
+                                            &#128206; <?= e($lang === 'en' ? 'View Attachment: ' : 'Lihat Bukti: ') ?><?= e($fileName) ?> &rarr;
+                                        </a>
+                                    </div>
                                 <?php endif; ?>
                             </div>
                         </li>
@@ -155,6 +204,7 @@ render_page_start('tentang');
                         <?php
                         $major = $lang === 'en' && !empty($edu['major_en']) ? $edu['major_en'] : $edu['major_id'];
                         $note = $lang === 'en' && !empty($edu['note_en']) ? $edu['note_en'] : ($edu['note_id'] ?? '');
+                        $locUrl = (string) ($edu['location_url'] ?? '');
                         ?>
                         <li class="timeline-item">
                             <div class="timeline-year"><?= e($edu['period']) ?></div>
@@ -163,6 +213,11 @@ render_page_start('tentang');
                                 <div class="timeline-meta"><?= e($major) ?></div>
                                 <?php if ($note !== ''): ?>
                                     <div class="timeline-detail"><?= nl2br(e($note)) ?></div>
+                                <?php endif; ?>
+                                <?php if ($locUrl !== ''): ?>
+                                    <a class="edu-loc-link" href="<?= e($locUrl) ?>" target="_blank" rel="noopener noreferrer">
+                                        &#128205; <?= e($lang === 'en' ? 'View School Location' : 'Lihat Lokasi Sekolah') ?> &rarr;
+                                    </a>
                                 <?php endif; ?>
                             </div>
                         </li>

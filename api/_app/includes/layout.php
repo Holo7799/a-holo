@@ -36,6 +36,24 @@ function render_page_start(string $activeNav = ''): void
     <meta name="description" content="Portofolio resmi Holo — Web Developer &amp; Engineering Builder.">
     <title>Holo</title>
     <link rel="icon" type="image/png" href="<?= e($cfg['site_icon']) ?>">
+    <script type="speculationrules">
+    {
+        "prefetch": [
+            {
+                "where": {
+                    "and": [
+                        { "href_matches": "/*" },
+                        { "not": { "href_matches": "/auth_google.php*" } },
+                        { "not": { "href_matches": "/*\\?*lang=*" } },
+                        { "not": { "href_matches": "/*\\?*refresh=1*" } },
+                        { "not": { "href_matches": "/*\\?*action=logout*" } }
+                    ]
+                },
+                "eagerness": "moderate"
+            }
+        ]
+    }
+    </script>
     <style>
         :root {
             --bg: #ffffff;
@@ -507,6 +525,78 @@ function render_page_start(string $activeNav = ''): void
         @media (min-width: 481px) {
             .login-text-short { display: none; }
         }
+
+        /* Menu Titik Tiga (Kebab) Terpadu & Rapi */
+        .kebab-wrap {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+        }
+        .kebab-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 30px;
+            height: 28px;
+            border: 1px solid transparent;
+            border-radius: 8px;
+            background: transparent;
+            color: var(--muted);
+            cursor: pointer;
+            transition: background-color 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+        }
+        .kebab-btn:hover,
+        .kebab-btn[aria-expanded="true"] {
+            background-color: var(--line-soft);
+            border-color: var(--line);
+            color: var(--ink);
+        }
+        .kebab-menu {
+            position: absolute;
+            top: calc(100% + 6px);
+            right: 0;
+            min-width: 176px;
+            background-color: #ffffff;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            box-shadow: 0 12px 30px rgba(15, 23, 42, 0.14);
+            padding: 6px;
+            z-index: 90;
+            display: none;
+            flex-direction: column;
+            gap: 2px;
+            text-align: left;
+        }
+        .kebab-menu.open { display: flex; }
+        .kebab-menu.flip-up { top: auto; bottom: calc(100% + 6px); }
+        .kebab-menu.align-left { left: 0; right: auto; }
+        .kebab-menu form { margin: 0; display: block; width: 100%; }
+        .kebab-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            width: 100%;
+            padding: 8px 10px;
+            border: none;
+            border-radius: 8px;
+            background: transparent;
+            color: var(--ink);
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 500;
+            text-decoration: none;
+            text-align: left;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .kebab-item:hover { background-color: var(--surface); }
+        .kebab-item.danger { color: #b91c1c; }
+        .kebab-item.danger:hover { background-color: #fef2f2; }
+        .kebab-sep {
+            height: 1px;
+            background-color: var(--line-soft);
+            margin: 3px 4px;
+        }
     </style>
 </head>
 <body>
@@ -520,7 +610,7 @@ function render_page_start(string $activeNav = ''): void
                 </span>
                 <nav class="topbar-nav" aria-label="Navigasi Utama">
                     <?php foreach ($navItems as $item): ?>
-                        <a class="<?= $activeNav === $item['key'] ? 'active' : '' ?>" href="<?= e($item['href']) ?>">
+                        <a data-nav="<?= e($item['key']) ?>" class="<?= $activeNav === $item['key'] ? 'active' : '' ?>" href="<?= e($item['href']) ?>">
                             <?= e($item['label']) ?>
                         </a>
                     <?php endforeach; ?>
@@ -573,18 +663,20 @@ function render_page_start(string $activeNav = ''): void
 
         <nav class="mobile-nav-strip" aria-label="Navigasi Mobile">
             <?php foreach ($navItems as $item): ?>
-                <a class="<?= $activeNav === $item['key'] ? 'active' : '' ?>" href="<?= e($item['href']) ?>">
+                <a data-nav="<?= e($item['key']) ?>" class="<?= $activeNav === $item['key'] ? 'active' : '' ?>" href="<?= e($item['href']) ?>">
                     <?= e($item['label']) ?>
                 </a>
             <?php endforeach; ?>
         </nav>
     </header>
+    <div id="holo-pjax-view">
     <?php
 }
 
 function render_page_end(string $activeNav = ''): void
 {
     ?>
+    </div>
     <footer class="site-footer">
         <div class="footer-inner">
             <span>&copy; <?= date('Y') ?> <strong>Holo</strong></span>
@@ -593,7 +685,7 @@ function render_page_end(string $activeNav = ''): void
 
     <!-- Ikon Mengambang Kanan Bawah: Chat Publik & Kontak -->
     <aside class="floating-dock" aria-label="<?= e(t('nav_chat') . ' & ' . t('nav_kontak')) ?>">
-        <a class="fab-item<?= $activeNav === 'chat' ? ' active' : '' ?>" href="/chat.php" aria-label="<?= e(t('nav_chat')) ?>" title="<?= e(t('nav_chat')) ?>">
+        <a data-nav="chat" class="fab-item<?= $activeNav === 'chat' ? ' active' : '' ?>" href="/chat.php" aria-label="<?= e(t('nav_chat')) ?>" title="<?= e(t('nav_chat')) ?>">
             <span class="fab-tooltip"><?= e(t('nav_chat')) ?></span>
             <span class="fab-circle">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -602,7 +694,7 @@ function render_page_end(string $activeNav = ''): void
             </span>
         </a>
 
-        <a class="fab-item<?= $activeNav === 'kontak' ? ' active' : '' ?>" href="/kontak.php" aria-label="<?= e(t('nav_kontak')) ?>" title="<?= e(t('nav_kontak')) ?>">
+        <a data-nav="kontak" class="fab-item<?= $activeNav === 'kontak' ? ' active' : '' ?>" href="/kontak.php" aria-label="<?= e(t('nav_kontak')) ?>" title="<?= e(t('nav_kontak')) ?>">
             <span class="fab-tooltip"><?= e(t('nav_kontak')) ?></span>
             <span class="fab-circle">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -615,53 +707,264 @@ function render_page_end(string $activeNav = ''): void
 
     <script>
     (function () {
-        const prefetched = new Set();
+        const pageCache = new Map();
+        const inFlight = new Map();
+        const CACHE_TTL = 18000;
         const bar = document.getElementById('nav-progress');
+        let navSeq = 0;
 
-        function canPrefetch(a) {
-            if (!a || !a.href) return false;
-            if (a.target === '_blank' || a.hasAttribute('download')) return false;
-            if (a.classList.contains('cal-nav-btn')) return false;
+        window.__holoClearCache = function () {
+            pageCache.clear();
+        };
+
+        // 1. Delegated Menu Titik Tiga (Kebab) untuk Chat & Admin
+        function closeAllKebabs(exceptMenu) {
+            document.querySelectorAll('.kebab-menu.open').forEach(function (m) {
+                if (m !== exceptMenu) {
+                    m.classList.remove('open', 'flip-up');
+                    const btn = m.parentElement && m.parentElement.querySelector('[data-kebab-toggle]');
+                    if (btn) btn.setAttribute('aria-expanded', 'false');
+                }
+            });
+        }
+
+        document.addEventListener('click', function (ev) {
+            const toggle = ev.target && ev.target.closest ? ev.target.closest('[data-kebab-toggle]') : null;
+            if (toggle) {
+                ev.preventDefault();
+                ev.stopPropagation();
+                const wrap = toggle.closest('.kebab-wrap');
+                const menu = wrap ? wrap.querySelector('.kebab-menu') : null;
+                if (!menu) return;
+                const willOpen = !menu.classList.contains('open');
+                closeAllKebabs(menu);
+                if (willOpen) {
+                    menu.classList.remove('flip-up');
+                    menu.classList.add('open');
+                    toggle.setAttribute('aria-expanded', 'true');
+                    const rect = menu.getBoundingClientRect();
+                    if (rect.bottom > window.innerHeight - 16) {
+                        menu.classList.add('flip-up');
+                    }
+                } else {
+                    menu.classList.remove('open', 'flip-up');
+                    toggle.setAttribute('aria-expanded', 'false');
+                }
+                return;
+            }
+            if (!ev.target || !ev.target.closest || !ev.target.closest('.kebab-menu')) {
+                closeAllKebabs(null);
+            } else if (ev.target.closest('button[data-close-kebab]')) {
+                closeAllKebabs(null);
+            }
+        });
+
+        document.addEventListener('keydown', function (ev) {
+            if (ev.key === 'Escape') closeAllKebabs(null);
+        });
+
+        // 2. Helper PJAX & Instant Prefetch
+        function parseInternalUrl(href) {
+            if (!href) return null;
             try {
-                const u = new URL(a.href, window.location.origin);
-                if (u.origin !== window.location.origin) return false;
-                if (u.pathname.includes('auth_google') || u.search.includes('action=logout') || u.search.includes('refresh=1')) return false;
-                return u.pathname + u.search;
+                const u = new URL(href, window.location.origin);
+                if (u.origin !== window.location.origin) return null;
+                if (u.pathname === '/' || u.pathname === '/index.php') return null;
+                if (u.pathname.includes('auth_google')) return null;
+                if (u.search.includes('action=logout') || u.search.includes('refresh=1') || u.search.includes('lang=')) return null;
+                if (u.search.includes('ajax=')) return null;
+                return u;
             } catch (e) {
-                return false;
+                return null;
             }
         }
 
-        function doPrefetch(urlPath) {
-            if (!urlPath || prefetched.has(urlPath)) return;
-            prefetched.add(urlPath);
-            const link = document.createElement('link');
-            link.rel = 'prefetch';
-            link.as = 'document';
-            link.href = urlPath;
-            document.head.appendChild(link);
+        function canPjaxLink(a) {
+            if (!a || !a.href) return null;
+            if (a.target === '_blank' || a.hasAttribute('download') || a.hasAttribute('data-no-pjax')) return null;
+            if (a.classList.contains('cal-nav-btn')) return null;
+            const rawHref = a.getAttribute('href') || '';
+            if (rawHref.startsWith('#') || rawHref.startsWith('mailto:') || rawHref.startsWith('tel:')) return null;
+            return parseInternalUrl(a.href);
+        }
+
+        function navKeyFromPath(pathname) {
+            const p = pathname.replace(/\.php$/i, '').replace(/^\//, '').toLowerCase();
+            if (p === 'home') return 'beranda';
+            return p;
+        }
+
+        function syncActiveNav(urlObj) {
+            const key = navKeyFromPath(urlObj.pathname);
+            document.querySelectorAll('[data-nav]').forEach(function (el) {
+                el.classList.toggle('active', el.getAttribute('data-nav') === key);
+            });
+        }
+
+        function loadPageHtml(key) {
+            const cached = pageCache.get(key);
+            if (cached && (Date.now() - cached.ts) < CACHE_TTL) {
+                return Promise.resolve(cached);
+            }
+            if (inFlight.has(key)) {
+                return inFlight.get(key);
+            }
+            const p = fetch(key, {
+                credentials: 'same-origin',
+                headers: { 'X-Holo-Pjax': '1' }
+            }).then(function (res) {
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                const finalUrl = new URL(res.url, window.location.origin);
+                if (finalUrl.origin !== window.location.origin || finalUrl.pathname.includes('auth_google')) {
+                    return { redirect: res.url };
+                }
+                return res.text().then(function (html) {
+                    const entry = { html: html, url: finalUrl.pathname + finalUrl.search, ts: Date.now() };
+                    pageCache.set(key, entry);
+                    if (entry.url !== key) pageCache.set(entry.url, entry);
+                    return entry;
+                });
+            }).finally(function () {
+                inFlight.delete(key);
+            });
+            inFlight.set(key, p);
+            return p;
+        }
+
+        function warmUrl(u) {
+            if (!u) return;
+            const key = u.pathname + u.search;
+            const cached = pageCache.get(key);
+            if ((cached && (Date.now() - cached.ts) < CACHE_TTL) || inFlight.has(key)) return;
+            loadPageHtml(key).catch(function () {});
+        }
+
+        function swapHtmlIntoView(htmlText, targetUrl, pushState, scrollTop) {
+            const parser = new DOMParser();
+            const doc = parser.parseFromString(htmlText, 'text/html');
+            const nextRoot = doc.getElementById('holo-pjax-view');
+            const curRoot = document.getElementById('holo-pjax-view');
+            if (!nextRoot || !curRoot) {
+                window.location.href = targetUrl;
+                return false;
+            }
+
+            closeAllKebabs(null);
+            curRoot.innerHTML = nextRoot.innerHTML;
+            if (doc.title) document.title = doc.title;
+
+            // Sinkronkan header bila ada perubahan status login/navigasi
+            const nextRight = doc.querySelector('.topbar-right');
+            const curRight = document.querySelector('.topbar-right');
+            if (nextRight && curRight && nextRight.innerHTML !== curRight.innerHTML) {
+                curRight.innerHTML = nextRight.innerHTML;
+            }
+
+            // Jalankan script halaman secara bersih
+            curRoot.querySelectorAll('script').forEach(function (oldSc) {
+                const sc = document.createElement('script');
+                for (let i = 0; i < oldSc.attributes.length; i++) {
+                    const attr = oldSc.attributes[i];
+                    sc.setAttribute(attr.name, attr.value);
+                }
+                sc.textContent = oldSc.textContent;
+                oldSc.replaceWith(sc);
+            });
+
+            const u = new URL(targetUrl, window.location.origin);
+            syncActiveNav(u);
+            if (pushState) {
+                window.history.pushState({ pjaxUrl: targetUrl }, '', targetUrl);
+            }
+
+            if (u.hash && u.hash.length > 1) {
+                const targetEl = document.getElementById(u.hash.slice(1));
+                if (targetEl) targetEl.scrollIntoView({ behavior: 'auto', block: 'nearest' });
+            } else if (scrollTop) {
+                window.scrollTo(0, 0);
+            }
+            if (bar) {
+                bar.style.width = '100%';
+                setTimeout(function () {
+                    bar.style.opacity = '0';
+                    bar.style.width = '0';
+                }, 120);
+            }
+            return true;
+        }
+
+        window.__holoApplyHtml = function (htmlText, urlPath) {
+            return swapHtmlIntoView(htmlText, urlPath, false, false);
+        };
+
+        async function navigatePjax(u, pushState) {
+            const seq = ++navSeq;
+            const key = u.pathname + u.search;
+            const fullTarget = key + u.hash;
+            syncActiveNav(u);
+            if (bar) {
+                bar.style.opacity = '1';
+                bar.style.width = '75%';
+            }
+            try {
+                const entry = await loadPageHtml(key);
+                if (seq !== navSeq) return;
+                if (entry.redirect) {
+                    window.location.href = entry.redirect;
+                    return;
+                }
+                swapHtmlIntoView(entry.html, fullTarget, pushState, true);
+            } catch (err) {
+                window.location.href = u.href;
+                return;
+            } finally {
+                if (seq === navSeq && bar) {
+                    bar.style.width = '100%';
+                    setTimeout(function () {
+                        bar.style.opacity = '0';
+                        bar.style.width = '0';
+                    }, 120);
+                }
+            }
         }
 
         document.addEventListener('pointerenter', function (ev) {
             const a = ev.target && ev.target.closest ? ev.target.closest('a') : null;
-            const path = canPrefetch(a);
-            if (path) doPrefetch(path);
+            const u = canPjaxLink(a);
+            if (u) warmUrl(u);
         }, true);
 
-        document.addEventListener('touchstart', function (ev) {
+        document.addEventListener('pointerdown', function (ev) {
+            if (ev.button && ev.button !== 0) return;
             const a = ev.target && ev.target.closest ? ev.target.closest('a') : null;
-            const path = canPrefetch(a);
-            if (path) doPrefetch(path);
+            const u = canPjaxLink(a);
+            if (u) warmUrl(u);
         }, { passive: true, capture: true });
 
         document.addEventListener('click', function (ev) {
             if (ev.defaultPrevented || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
             const a = ev.target && ev.target.closest ? ev.target.closest('a') : null;
-            if (!a || !a.href || a.target === '_blank' || a.classList.contains('cal-nav-btn')) return;
-            if (a.getAttribute('href').startsWith('#')) return;
-            if (bar) {
+            const u = canPjaxLink(a);
+            if (!u) return;
+            ev.preventDefault();
+            navigatePjax(u, true);
+        });
+
+        window.addEventListener('popstate', function () {
+            const u = parseInternalUrl(window.location.href);
+            if (u) {
+                navigatePjax(u, false);
+            } else {
+                window.location.reload();
+            }
+        });
+
+        document.addEventListener('submit', function (ev) {
+            pageCache.clear();
+            inFlight.clear();
+            if (!ev.defaultPrevented && bar) {
                 bar.style.opacity = '1';
-                bar.style.width = '70%';
+                bar.style.width = '65%';
             }
         });
 
@@ -671,6 +974,39 @@ function render_page_end(string $activeNav = ''): void
                 bar.style.width = '0';
             }
         });
+
+        // Pre-warm nav utama di background saat browser idle agar klik langsung instan (~0ms)
+        function warmPrimaryNav() {
+            const links = document.querySelectorAll('.topbar-nav a[href], .floating-dock a[href]');
+            const queue = [];
+            links.forEach(function (a) {
+                const u = canPjaxLink(a);
+                if (u && (u.pathname !== window.location.pathname)) {
+                    queue.push(u);
+                }
+            });
+            let idx = 0;
+            function nextBatch() {
+                let launched = 0;
+                while (idx < queue.length && launched < 2) {
+                    const u = queue[idx++];
+                    const key = u.pathname + u.search;
+                    if (!pageCache.has(key) && !inFlight.has(key)) {
+                        launched++;
+                        loadPageHtml(key).catch(function () {}).finally(function () {
+                            if (idx < queue.length) setTimeout(nextBatch, 80);
+                        });
+                    }
+                }
+            }
+            nextBatch();
+        }
+
+        if ('requestIdleCallback' in window) {
+            window.requestIdleCallback(warmPrimaryNav, { timeout: 900 });
+        } else {
+            setTimeout(warmPrimaryNav, 250);
+        }
     })();
     </script>
 </body>

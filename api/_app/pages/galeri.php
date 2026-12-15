@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 /**
- * Halaman 5: Galeri - Holo
+ * Halaman 5: Galeri Karya - Holo (Semua, Akan Datang, Sudah Selesai)
  */
 
 require_once __DIR__ . '/../includes/lang.php';
@@ -12,14 +12,16 @@ require_once __DIR__ . '/../includes/layout.php';
 
 $lang = current_lang();
 
-$validTabs = ['all', 'repository', 'upcoming', 'completed'];
+$validTabs = ['all', 'upcoming', 'completed'];
 $tab = isset($_GET['tab']) ? trim((string) $_GET['tab']) : 'all';
 if (!in_array($tab, $validTabs, true)) {
     $tab = 'all';
 }
 
 $params = ['order' => 'id.desc'];
-if ($tab !== 'all') {
+if ($tab === 'all') {
+    $params['category'] = 'in.(upcoming,completed)';
+} else {
     $params['category'] = 'eq.' . $tab;
 }
 $items = sb_select('gallery_items', $params);
@@ -27,10 +29,9 @@ $items = sb_select('gallery_items', $params);
 function gallery_badge_label(string $cat): string
 {
     return match ($cat) {
-        'repository' => t('gal_repo'),
-        'upcoming'   => t('gal_upcoming'),
-        'completed'  => t('gal_completed'),
-        default      => $cat,
+        'upcoming'  => t('gal_upcoming'),
+        'completed' => t('gal_completed'),
+        default     => $cat,
     };
 }
 
@@ -75,7 +76,6 @@ render_page_start('galeri');
         padding: 4px 11px;
         border-radius: 999px;
     }
-    .gal-cat.cat-repository { background-color: #eef2ff; color: #3730a3; }
     .gal-cat.cat-upcoming   { background-color: #fff7ed; color: #9a3412; }
     .gal-cat.cat-completed  { background-color: #ecfdf5; color: #065f46; }
 
@@ -115,7 +115,6 @@ render_page_start('galeri');
 
     <nav class="tab-bar" aria-label="Filter Galeri">
         <a class="tab-pill<?= $tab === 'all' ? ' active' : '' ?>" href="/galeri.php?tab=all"><?= e(t('gal_all')) ?></a>
-        <a class="tab-pill<?= $tab === 'repository' ? ' active' : '' ?>" href="/galeri.php?tab=repository"><?= e(t('gal_repo')) ?></a>
         <a class="tab-pill<?= $tab === 'upcoming' ? ' active' : '' ?>" href="/galeri.php?tab=upcoming"><?= e(t('gal_upcoming')) ?></a>
         <a class="tab-pill<?= $tab === 'completed' ? ' active' : '' ?>" href="/galeri.php?tab=completed"><?= e(t('gal_completed')) ?></a>
     </nav>

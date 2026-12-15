@@ -48,7 +48,10 @@ function sb_request(string $method, string $endpoint, ?array $body = null, array
     curl_setopt_array($ch, [
         CURLOPT_CUSTOMREQUEST  => strtoupper($method),
         CURLOPT_RETURNTRANSFER => true,
-        CURLOPT_TIMEOUT        => 12,
+        CURLOPT_IPRESOLVE      => CURL_IPRESOLVE_V4,
+        CURLOPT_ENCODING       => '',
+        CURLOPT_CONNECTTIMEOUT => 3,
+        CURLOPT_TIMEOUT        => 10,
         CURLOPT_HTTPHEADER     => $headers,
     ]);
 
@@ -82,6 +85,76 @@ function sb_select(string $table, array $params = [], bool $useSecret = false): 
     $endpoint = '/rest/v1/' . rawurlencode($table) . ($qs !== '' ? '?' . $qs : '');
     $res = sb_request('GET', $endpoint, null, [], $useSecret);
     return ($res['ok'] && is_array($res['data'])) ? $res['data'] : [];
+}
+
+/**
+ * Jalankan beberapa query SELECT secara paralel melalui curl_multi agar respon jauh lebih cepat.
+ * Format $queries: ['key' => ['table' => 'nama_tabel', 'params' => [...]], ...]
+ */
+function sb_select_multi(array $queries, bool $useSecret = false): array
+{
+    if ($queries === []) {
+        return [];
+    }
+
+    $sb = sb_config();
+    $apiKey = $useSecret && $sb['secret_key'] !== '' ? $sb['secret_key'] : $sb['publishable_key'];
+    if ($sb['url'] === '' || $apiKey === '') {
+        return array_fill_keys(array_keys($queries), []);
+    }
+
+    $headers = [
+        'apikey: ' . $apiKey,
+        'Accept: application/json',
+        'User-Agent: HoloPortfolio-PHP/1.0',
+    ];
+
+    $mh = curl_multi_init();
+    $handles = [];
+    $results = [];
+
+    foreach ($queries as $key => $q) {
+        $table = (string) ($q['table'] ?? '');
+        $params = is_array($q['params'] ?? null) ? $q['params'] : [];
+        $qs = http_build_query($params);
+        $url = $sb['url'] . '/rest/v1/' . rawurlencode($table) . ($qs !== '' ? '?' . $qs : '');
+
+        $ch = curl_init($url);
+        curl_setopt_array($ch, [
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_IPRESOLVE      => CURL_IPRESOLVE_V4,
+            CURLOPT_ENCODING       => '',
+            CURLOPT_CONNECTTIMEOUT => 3,
+            CURLOPT_TIMEOUT        => 10,
+            CURLOPT_HTTPHEADER     => $headers,
+        ]);
+        curl_multi_add_handle($mh, $ch);
+        $handles[$key] = $ch;
+    }
+
+    do {
+        $status = curl_multi_exec($mh, $active);
+        if ($active) {
+            curl_multi_select($mh, 0.2);
+        }
+    } while ($active && $status === CURLM_OK);
+
+    foreach ($handles as $key => $ch) {
+        $raw = curl_multi_getcontent($ch);
+        $code = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        curl_multi_remove_handle($mh, $ch);
+        curl_close($ch);
+
+        if (is_string($raw) && $raw !== '' && $code >= 200 && $code < 300) {
+            $decoded = json_decode($raw, true);
+            $results[$key] = is_array($decoded) ? $decoded : [];
+        } else {
+            $results[$key] = [];
+        }
+    }
+
+    curl_multi_close($mh);
+    return $results;
 }
 
 function sb_insert(string $table, array $data): array
@@ -152,6 +225,47 @@ function sb_upload_storage(string $bucket, string $objectPath, string $tmpFilePa
     return [
         'ok'   => $ok,
         'path' => $bucket . '/' . ltrim($objectPath, '/'),
+        'object_path' => ltrim($objectPath, '/'),
+        'public_url'  => $sb['url'] . '/storage/v1/object/public/' . rawurlencode($bucket) . '/' . $encodedPath,
         'error' => $ok ? '' : $raw,
     ];
+}
+
+function sb_create_signed_url(string $bucket, string $objectPath, int $expiresIn = 604800): string
+{
+    $sb = sb_config();
+    $segments = array_map('rawurlencode', explode('/', ltrim($objectPath, '/')));
+    $encodedPath = implode('/', $segments);
+    $res = sb_request(
+        'POST',
+        '/storage/v1/object/sign/' . rawurlencode($bucket) . '/' . $encodedPath,
+        ['expiresIn' => $expiresIn],
+        [],
+        true
+    );
+    if ($res['ok'] && !empty($res['data']['signedURL'])) {
+        $signed = (string) $res['data']['signedURL'];
+        if (str_starts_with($signed, '/')) {
+            return $sb['url'] . '/storage/v1' . (str_starts_with($signed, '/object/') ? $signed : str_replace('/storage/v1', '', $signed));
+        }
+        return $signed;
+    }
+    return '';
+}
+
+function sb_delete_storage(string $bucket, string $objectPath): bool
+{
+    $sb = sb_config();
+    $cleanPath = ltrim(preg_replace('#^' . preg_quote($bucket, '#') . '/#', '', $objectPath) ?? $objectPath, '/');
+    if ($sb['url'] === '' || $sb['secret_key'] === '' || $cleanPath === '') {
+        return false;
+    }
+    $res = sb_request(
+        'DELETE',
+        '/storage/v1/object/' . rawurlencode($bucket),
+        ['prefixes' => [$cleanPath]],
+        ['Authorization: Bearer ' . $sb['secret_key']],
+        true
+    );
+    return $res['ok'];
 }

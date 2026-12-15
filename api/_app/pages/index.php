@@ -46,13 +46,13 @@ $portfolioIndex = [
         'tags'    => ['proyek', 'project', 'projects', 'karya'],
     ],
     [
-        'title'   => $lang === 'en' ? 'Gallery — Repositories & Releases' : 'Galeri — Repositori & Karya',
+        'title'   => $lang === 'en' ? 'Gallery — Upcoming & Completed' : 'Galeri — Akan Datang & Selesai',
         'url'     => 'a-holo.my.id/galeri',
         'href'    => '/galeri.php',
         'snippet' => $lang === 'en'
-            ? 'Browse open repositories, upcoming initiatives, and completed builds.'
-            : 'Jelajahi repositori terbuka, proyek akan datang, dan karya yang sudah selesai.',
-        'tags'    => ['galeri', 'gallery', 'repositori', 'repository', 'github', 'akan datang', 'selesai'],
+            ? 'Browse upcoming initiatives and completed builds.'
+            : 'Jelajahi proyek akan datang dan karya yang sudah selesai.',
+        'tags'    => ['galeri', 'gallery', 'akan datang', 'selesai', 'karya'],
     ],
     [
         'title'   => $lang === 'en' ? 'Dashboard — Activity Calendar & Consistency' : 'Dasbor — Kalender Aktivitas & Produktivitas',

@@ -3,7 +3,9 @@ declare(strict_types=1);
 
 /**
  * Halaman 8: Kontak - Holo
- * Ikon warna-warni TikTok, Instagram, GitHub + Pemesanan Jasa via WhatsApp atau Email (Wajib Login Google)
+ * - Media sosial berwarna sesuai aplikasi (TikTok, Instagram, GitHub)
+ * - Pengiriman pesan jasa 1-klik ke WhatsApp (6287775201580) atau Email (senimansetia2@gmail.com)
+ * - Perbaikan penuh unggah lampiran (.docx, .ppt/.pptx, .xls/.xlsx) dengan tautan unduh langsung
  */
 
 require_once __DIR__ . '/../includes/lang.php';
@@ -16,7 +18,6 @@ $lang = current_lang();
 $user = current_google_user();
 
 $error = '';
-$submittedData = null;
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($user === null) {
@@ -36,30 +37,45 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } else {
         $attachmentName = '';
         $attachmentPath = '';
+        $attachmentUrl  = '';
 
         if (!empty($_FILES['attachment']['name']) && $_FILES['attachment']['error'] !== UPLOAD_ERR_NO_FILE) {
-            if ($_FILES['attachment']['error'] !== UPLOAD_ERR_OK) {
-                $error = $lang === 'en' ? 'File upload failed.' : 'Gagal mengunggah file lampiran.';
+            $errCode = (int) $_FILES['attachment']['error'];
+            if ($errCode === UPLOAD_ERR_INI_SIZE || $errCode === UPLOAD_ERR_FORM_SIZE) {
+                $error = $lang === 'en'
+                    ? 'Attachment is too large. Maximum file size is 4 MB.'
+                    : 'Ukuran file terlalu besar. Maksimal ukuran lampiran adalah 4 MB.';
+            } elseif ($errCode !== UPLOAD_ERR_OK) {
+                $error = $lang === 'en'
+                    ? 'Failed to receive uploaded file (code ' . $errCode . ').'
+                    : 'Gagal membaca file yang diunggah (kode ' . $errCode . ').';
             } else {
                 $origName = basename((string) $_FILES['attachment']['name']);
                 $ext = strtolower(pathinfo($origName, PATHINFO_EXTENSION));
-                $allowedExt = ['doc', 'docx', 'ppt', 'pptx', 'xls', 'xlsx'];
+                $mimeMap = [
+                    'doc'  => 'application/msword',
+                    'docx' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+                    'ppt'  => 'application/vnd.ms-powerpoint',
+                    'pptx' => 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+                    'xls'  => 'application/vnd.ms-excel',
+                    'xlsx' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+                ];
 
-                if (!in_array($ext, $allowedExt, true)) {
+                if (!isset($mimeMap[$ext])) {
                     $error = $lang === 'en'
-                        ? 'Allowed formats: .docx, .ppt/.pptx, and .xls/.xlsx only.'
-                        : 'Format file yang diperbolehkan hanya .docx, .ppt/.pptx, dan .xls/.xlsx.';
+                        ? 'Allowed formats: .doc/.docx, .ppt/.pptx, and .xls/.xlsx only.'
+                        : 'Format file yang diperbolehkan hanya .doc/.docx, .ppt/.pptx, dan .xls/.xlsx.';
                 } else {
-                    $safeName = date('Ymd_His') . '_' . preg_replace('/[^a-zA-Z0-9._-]/', '_', $origName);
-                    $mime = mime_content_type($_FILES['attachment']['tmp_name']) ?: 'application/octet-stream';
-                    $up = sb_upload_storage($config['supabase']['bucket'], $safeName, $_FILES['attachment']['tmp_name'], $mime);
+                    $safeName = date('Ymd_His') . '_' . bin2hex(random_bytes(3)) . '_' . preg_replace('/[^a-zA-Z0-9._-]/', '_', $origName);
+                    $up = sb_upload_storage($config['supabase']['bucket'], $safeName, $_FILES['attachment']['tmp_name'], $mimeMap[$ext]);
                     if ($up['ok']) {
                         $attachmentName = $origName;
                         $attachmentPath = $up['path'];
+                        $attachmentUrl  = sb_create_signed_url($config['supabase']['bucket'], $safeName, 604800);
                     } else {
                         $error = $lang === 'en'
-                            ? 'Unable to upload attachment right now.'
-                            : 'Gagal menyimpan lampiran saat ini. Silakan coba lagi.';
+                            ? 'Failed to store attachment: ' . ($up['error'] ?? '')
+                            : 'Gagal menyimpan file lampiran: ' . ($up['error'] ?? '');
                     }
                 }
             }
@@ -70,35 +86,39 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'google_email'    => $user['email'],
                 'sender_name'     => $senderName,
                 'sender_email'    => $senderEmail,
-                'explanation'     => "[{$channel}] " . $explanation,
+                'explanation'     => "[{$channel}] " . $explanation . ($attachmentUrl !== '' ? "\nFile: {$attachmentUrl}" : ''),
                 'attachment_name' => $attachmentName,
                 'attachment_path' => $attachmentPath,
             ]);
 
             if (!$ins['ok']) {
                 $error = $lang === 'en'
-                    ? 'Unable to save your inquiry right now.'
+                    ? 'Unable to save inquiry right now. Please try again.'
                     : 'Belum dapat memproses pesan saat ini. Silakan coba lagi.';
             } else {
-                $briefBody = "Halo Holo,\nNama: {$senderName}\nEmail: {$senderEmail}\nKebutuhan: {$explanation}"
-                    . ($attachmentName !== '' ? "\nLampiran Dokumen: {$attachmentName}" : '');
+                $briefBody = "Halo Holo,\nNama: {$senderName}\nEmail: {$senderEmail}\nKebutuhan: {$explanation}";
+                if ($attachmentName !== '') {
+                    $briefBody .= "\nLampiran Dokumen: {$attachmentName}";
+                    if ($attachmentUrl !== '') {
+                        $briefBody .= "\nUnduh File (berlaku 7 hari): {$attachmentUrl}";
+                    }
+                }
 
-                $waNumber = preg_replace('/[^0-9]/', '', (string) $config['whatsapp_number']);
-                $waLink = 'https://wa.me/' . $waNumber . '?text=' . rawurlencode($briefBody);
-
-                $mailTo = (string) $config['contact_email'];
-                $mailSubject = ($lang === 'en' ? 'Project Inquiry from ' : 'Pesan Jasa dari ') . $senderName;
-                $mailLink = 'mailto:' . rawurlencode($mailTo) . '?subject=' . rawurlencode($mailSubject) . '&body=' . rawurlencode($briefBody);
-
-                $submittedData = [
-                    'channel'    => $channel,
-                    'name'       => $senderName,
-                    'email'      => $senderEmail,
-                    'attachment' => $attachmentName,
-                    'wa_link'    => $waLink,
-                    'mail_link'  => $mailLink,
-                    'mail_to'    => $mailTo,
-                ];
+                if ($channel === 'email') {
+                    $mailTo = (string) $config['contact_email'];
+                    $mailSubject = ($lang === 'en' ? 'Project Inquiry from ' : 'Pesan Jasa dari ') . $senderName;
+                    $gmailComposeUrl = 'https://mail.google.com/mail/?view=cm&fs=1'
+                        . '&to=' . rawurlencode($mailTo)
+                        . '&su=' . rawurlencode($mailSubject)
+                        . '&body=' . rawurlencode($briefBody);
+                    header('Location: ' . $gmailComposeUrl);
+                    exit;
+                } else {
+                    $waNumber = preg_replace('/[^0-9]/', '', (string) $config['whatsapp_number']);
+                    $waUrl = 'https://wa.me/' . $waNumber . '?text=' . rawurlencode($briefBody);
+                    header('Location: ' . $waUrl);
+                    exit;
+                }
             }
         }
     }
@@ -175,12 +195,6 @@ render_page_start('kontak');
         gap: 12px;
         margin-top: 8px;
     }
-    @media (max-width: 520px) {
-        .send-options { flex-direction: column; }
-        .send-options .btn-wa,
-        .send-options .btn-primary { width: 100%; justify-content: center; }
-        .social-strip { gap: 10px; }
-    }
     .btn-wa {
         display: inline-flex;
         align-items: center;
@@ -210,6 +224,13 @@ render_page_start('kontak');
         gap: 16px;
     }
     .login-gate p { font-size: 14px; color: var(--ink-soft); max-width: 480px; line-height: 1.65; }
+
+    @media (max-width: 520px) {
+        .send-options { flex-direction: column; }
+        .send-options .btn-wa,
+        .send-options .btn-primary { width: 100%; justify-content: center; }
+        .social-strip { gap: 10px; }
+    }
 </style>
 
 <main class="page-container">
@@ -268,24 +289,6 @@ render_page_start('kontak');
                 <div class="alert-error"><?= e($error) ?></div>
             <?php endif; ?>
 
-            <?php if ($submittedData !== null): ?>
-                <div class="alert-success">
-                    <strong><?= e($lang === 'en' ? 'Your inquiry is ready!' : 'Pesan Anda sudah siap dan tercatat!') ?></strong><br>
-                    <?= e($lang === 'en' ? 'Sender:' : 'Pengirim:') ?> <?= e($submittedData['name']) ?> (<?= e($submittedData['email']) ?>)
-                    <?php if ($submittedData['attachment'] !== ''): ?>
-                        <br><?= e($lang === 'en' ? 'Attachment:' : 'Lampiran:') ?> <?= e($submittedData['attachment']) ?>
-                    <?php endif; ?>
-                    <div class="send-options" style="margin-top:16px;">
-                        <a class="btn-wa" href="<?= e($submittedData['wa_link']) ?>" target="_blank" rel="noopener noreferrer">
-                            <?= e(t('contact_send_wa')) ?> &rarr;
-                        </a>
-                        <a class="btn-primary" href="<?= e($submittedData['mail_link']) ?>">
-                            <?= e(t('contact_send_email')) ?> (<?= e($submittedData['mail_to']) ?>) &rarr;
-                        </a>
-                    </div>
-                </div>
-            <?php endif; ?>
-
             <?php if ($user === null): ?>
                 <div class="login-gate">
                     <p><?= e(t('contact_wa_login')) ?></p>
@@ -297,17 +300,17 @@ render_page_start('kontak');
                 <form class="wa-form" method="POST" action="/kontak.php" enctype="multipart/form-data">
                     <div class="form-field">
                         <label for="sender_name"><?= e(t('contact_name')) ?> <span class="req">*</span></label>
-                        <input id="sender_name" type="text" name="sender_name" value="<?= e($user['name']) ?>" required>
+                        <input id="sender_name" type="text" name="sender_name" value="<?= e((string) ($_POST['sender_name'] ?? $user['name'])) ?>" required>
                     </div>
 
                     <div class="form-field">
                         <label for="sender_email"><?= e(t('contact_email')) ?> <span class="req">*</span></label>
-                        <input id="sender_email" type="email" name="sender_email" value="<?= e($user['email']) ?>" required>
+                        <input id="sender_email" type="email" name="sender_email" value="<?= e((string) ($_POST['sender_email'] ?? $user['email'])) ?>" required>
                     </div>
 
                     <div class="form-field">
                         <label for="explanation"><?= e(t('contact_explain')) ?> <span class="req">*</span></label>
-                        <textarea id="explanation" name="explanation" placeholder="<?= e($lang === 'en' ? 'Tell me about your timeline, goals, or technical needs...' : 'Jelaskan kebutuhan proyek, estimasi waktu, atau hal yang ingin didiskusikan...') ?>" required></textarea>
+                        <textarea id="explanation" name="explanation" placeholder="<?= e($lang === 'en' ? 'Tell me about your timeline, goals, or technical needs...' : 'Jelaskan kebutuhan proyek, estimasi waktu, atau hal yang ingin didiskusikan...') ?>" required><?= e((string) ($_POST['explanation'] ?? '')) ?></textarea>
                     </div>
 
                     <div class="form-field">

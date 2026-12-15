@@ -90,14 +90,13 @@ function t(string $key): string
 
         // Halaman 5: Galeri
         'gal_kicker'         => ['id' => 'Eksplorasi & Rilis', 'en' => 'Showcase & Releases'],
-        'gal_title'          => ['id' => 'Galeri Karya & Repositori', 'en' => 'Works & Repository Gallery'],
-        'gal_sub'            => ['id' => 'Telusuri repositori kode terbuka, proyek yang sedang dalam tahap pengembangan, serta karya yang telah rampung dikerjakan.', 'en' => 'Browse open-source repositories, upcoming initiatives in progress, and completed digital products.'],
+        'gal_title'          => ['id' => 'Galeri Karya', 'en' => 'Project Gallery'],
+        'gal_sub'            => ['id' => 'Telusuri proyek yang sedang dalam tahap persiapan serta karya yang telah rampung dikerjakan.', 'en' => 'Browse upcoming initiatives in progress and completed digital products.'],
         'gal_all'            => ['id' => 'Semua', 'en' => 'All'],
-        'gal_repo'           => ['id' => 'Repositori', 'en' => 'Repositories'],
         'gal_upcoming'       => ['id' => 'Akan Datang', 'en' => 'Upcoming'],
         'gal_completed'      => ['id' => 'Sudah Selesai', 'en' => 'Completed'],
         'gal_empty'          => ['id' => 'Belum ada karya pada kategori ini saat ini. Nantikan pembaruan berikutnya.', 'en' => 'No items are listed in this category yet. Stay tuned for upcoming updates.'],
-        'gal_repo_open'      => ['id' => 'Lihat Kode', 'en' => 'View Code'],
+        'gal_repo_open'      => ['id' => 'Lihat Karya', 'en' => 'View Work'],
 
         // Halaman 6: Dasbor
         'dash_kicker'        => ['id' => 'Jejak Konsistensi', 'en' => 'Consistency & Output'],
