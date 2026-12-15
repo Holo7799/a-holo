@@ -1,0 +1,10 @@
+.env
+.env.*
+!.env.example
+.vercel
+Data_Base/*.db
+Data_Base/*.sqlite
+Data_Base/uploads/*
+!Data_Base/uploads/.gitkeep
+*.log
+*.tmp
