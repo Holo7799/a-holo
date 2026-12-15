@@ -24,7 +24,7 @@ function sb_is_configured(bool $requireSecret = false): bool
     return $sb['secret_key'] !== '' || $sb['publishable_key'] !== '';
 }
 
-function sb_request(string $method, string $endpoint, ?array $body = null, array $extraHeaders = [], bool $useSecret = true): array
+function sb_request(string $method, string $endpoint, array|object|null $body = null, array $extraHeaders = [], bool $useSecret = true): array
 {
     $sb = sb_config();
     $apiKey = $useSecret && $sb['secret_key'] !== '' ? $sb['secret_key'] : $sb['publishable_key'];
@@ -229,6 +229,33 @@ function sb_upload_storage(string $bucket, string $objectPath, string $tmpFilePa
         'public_url'  => $sb['url'] . '/storage/v1/object/public/' . rawurlencode($bucket) . '/' . $encodedPath,
         'error' => $ok ? '' : $raw,
     ];
+}
+
+function sb_create_signed_upload_url(string $bucket, string $objectPath): array
+{
+    $sb = sb_config();
+    $segments = array_map('rawurlencode', explode('/', ltrim($objectPath, '/')));
+    $encodedPath = implode('/', $segments);
+    $res = sb_request(
+        'POST',
+        '/storage/v1/object/upload/sign/' . rawurlencode($bucket) . '/' . $encodedPath,
+        (object) [],
+        ['x-upsert: true'],
+        true
+    );
+    if ($res['ok'] && !empty($res['data']['url'])) {
+        $rel = (string) $res['data']['url'];
+        $full = str_starts_with($rel, 'http')
+            ? $rel
+            : $sb['url'] . '/storage/v1' . (str_starts_with($rel, '/') ? $rel : '/' . $rel);
+        return [
+            'ok'          => true,
+            'signed_url'  => $full,
+            'object_path' => ltrim($objectPath, '/'),
+            'path'        => $bucket . '/' . ltrim($objectPath, '/'),
+        ];
+    }
+    return ['ok' => false, 'error' => $res['error'] ?? 'Failed to create signed upload URL.'];
 }
 
 function sb_create_signed_url(string $bucket, string $objectPath, int $expiresIn = 604800): string

@@ -134,7 +134,7 @@ function t(string $key): string
         'contact_name'       => ['id' => 'Nama Lengkap', 'en' => 'Full Name'],
         'contact_email'      => ['id' => 'Alamat Email Anda', 'en' => 'Your Email Address'],
         'contact_explain'    => ['id' => 'Ceritakan Kebutuhan atau Proyek Anda', 'en' => 'Describe Your Project or Needs'],
-        'contact_file'       => ['id' => 'Lampiran Dokumen Brief (.docx, .ppt/.pptx, .xls/.xlsx — jika ada)', 'en' => 'Brief Attachment (.docx, .ppt/.pptx, .xls/.xlsx — optional)'],
+        'contact_file'       => ['id' => 'Lampiran File (PDF, DOCX, PNG, JPEG, JPG — jika ada, maks. 25 MB)', 'en' => 'File Attachment (PDF, DOCX, PNG, JPEG, JPG — optional, max 25 MB)'],
         'contact_send_wa'    => ['id' => 'Kirim ke WhatsApp', 'en' => 'Send via WhatsApp'],
         'contact_send_email' => ['id' => 'Kirim ke Email', 'en' => 'Send via Email'],
 
