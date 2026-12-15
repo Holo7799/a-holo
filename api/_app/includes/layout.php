@@ -519,6 +519,7 @@ function render_page_start(string $activeNav = ''): void
 
 function render_page_end(string $activeNav = ''): void
 {
+    $lang = current_lang();
     ?>
     <footer class="site-footer">
         <div class="footer-inner">
